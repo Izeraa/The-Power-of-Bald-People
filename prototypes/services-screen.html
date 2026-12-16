@@ -35,7 +35,19 @@
 </style>
 </head>
 <body>
-<header><button id="hamburgerLeft" aria-label="Menu esquerdo">☰</button><h1>🐼 Panda My Admin — O Poder dos Carecas</h1><span id="clock"></span><button id="hamburgerRight" aria-label="Avisos">☰</button></header>
+<header><button id="hamburgerLeft" aria-label="Menu esquerdo">☰</button><h1>🐼 Panda My Admin — O Poder dos Carecas</h1><span id="clock"></span><button id="newService" title="Novo serviço" aria-label="Abrir novo serviço" style="font-size:1.1rem">➕</button><button id="hamburgerRight" aria-label="Avisos">☰</button></header>
+<dialog id="newServiceDialog" style="border:1px solid var(--line);border-radius:12px;padding:1rem;max-width:min(92vw,380px)">
+    <form id="addForm">
+      <h2>Novo serviço</h2>
+      <input name="title" placeholder="Ex.: Banner 60x90" required>
+      <input name="client" placeholder="Cliente" required>
+      <input name="time" type="time" required>
+      <select name="when"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option></select>
+      <label style="font-size:.85rem"><input type="checkbox" name="urgent" style="width:auto"> Urgente</label>
+      <button type="submit">Adicionar à empresa</button>
+    </form>
+  <button type="button" id="closeDialog" style="margin-top:.5rem">Fechar</button>
+</dialog>
 <div class="layout">
   <aside id="sidebarLeft">
     <h2 id="dateTime">Data e hora</h2>
@@ -46,15 +58,6 @@
     </div>
     <h2>Dia e filtros</h2>
     <div class="filters" id="filters"></div>
-    <form id="addForm">
-      <h2 style="margin-top:.4rem">Novo serviço</h2>
-      <input name="title" placeholder="Ex.: Banner 60x90" required>
-      <input name="client" placeholder="Cliente" required>
-      <input name="time" type="time" required>
-      <select name="when"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option></select>
-      <label style="font-size:.85rem"><input type="checkbox" name="urgent" style="width:auto"> Urgente</label>
-      <button type="submit">Adicionar à empresa</button>
-    </form>
     <p class="note">Demo local: salva no navegador (localStorage), igual ao TASK_PANDA. Sem servidor, sem Docker.</p>
     <button id="reset" type="button">Voltar aos exemplos</button>
   </aside>
@@ -157,8 +160,10 @@ document.getElementById("addForm").addEventListener("submit", e=>{
   const d = new FormData(e.target);
   services.push({id:Date.now(),title:d.get("title"),client:d.get("client"),time:d.get("time"),
     when:d.get("when"),stage:0,owner:"",mine:false,urgent:!!d.get("urgent")});
-  e.target.reset(); render();
+  e.target.reset(); document.getElementById("newServiceDialog").close(); render();
 });
+document.getElementById("newService").addEventListener("click",()=>document.getElementById("newServiceDialog").showModal());
+document.getElementById("closeDialog").addEventListener("click",()=>document.getElementById("newServiceDialog").close());
 document.getElementById("reset").addEventListener("click", ()=>{ services=structuredClone(seed); render(); });
 render();
 </script>
