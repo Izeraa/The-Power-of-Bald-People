@@ -8,7 +8,7 @@
   :root{--green:#1f7a4d;--dark:#17352a;--bg:#f4f6f3;--card:#fff;--line:#d8e0d8;--urgent:#c0392b;--wait:#b7791f;--mine:#e8f5ee}
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#1c2b22}
   header{background:var(--dark);color:#fff;padding:.7rem 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
-  header h1{font-size:1.05rem;margin:0} header span{opacity:.85;font-size:.85rem}
+  header h1{font-size:1.05rem;margin:0;flex:1} header span{opacity:.9;font-size:.9rem;font-variant-numeric:tabular-nums} #hamburgerLeft,#hamburgerRight{display:none;background:transparent;color:#fff;border-color:#ffffff55}
   .layout{display:grid;grid-template-columns:190px 1fr 210px;gap:.7rem;padding:.7rem;align-items:start}
   aside,section.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem}
   aside h2,section.panel h2{font-size:.9rem;margin:.1rem 0 .6rem;text-transform:uppercase;letter-spacing:.04em;color:var(--dark)}
@@ -28,13 +28,22 @@
   form{display:grid;gap:.45rem;margin-top:.6rem} input,select{padding:.45rem;border:1px solid var(--line);border-radius:8px;font-size:.9rem;width:100%}
   form button{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
   .note{font-size:.78rem;color:#6b7a6e;margin-top:.5rem;line-height:1.4}
-  @media(max-width:820px){.layout{grid-template-columns:1fr}.filters{flex-direction:row;flex-wrap:wrap}}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}.filters{flex-direction:row;flex-wrap:wrap}
+  #hamburgerLeft,#hamburgerRight{display:block}
+  #sidebarLeft,#sidebarRight{display:none}
+  #sidebarLeft.open,#sidebarRight.open{display:block}}
 </style>
 </head>
 <body>
-<header><h1>🧑‍🦲 O Poder dos Carecas — Serviços</h1><span>protótipo da tela original · todo mundo vê tudo · o serviço pertence à equipe</span></header>
+<header><button id="hamburgerLeft" aria-label="Menu esquerdo">☰</button><h1>🐼 Panda My Admin — O Poder dos Carecas</h1><span id="clock"></span><button id="hamburgerRight" aria-label="Avisos">☰</button></header>
 <div class="layout">
-  <aside>
+  <aside id="sidebarLeft">
+    <h2 id="dateTime">Data e hora</h2>
+    <div class="filters" style="margin-bottom:.8rem">
+      <button type="button">🧾 Caixa</button>
+      <button type="button" class="active">🛠️ Serviços</button>
+      <button type="button">📦 Estoque</button>
+    </div>
     <h2>Dia e filtros</h2>
     <div class="filters" id="filters"></div>
     <form id="addForm">
@@ -51,13 +60,13 @@
   </aside>
 
   <div class="body">
-    <section class="panel"><h2>🏢 Serviços da empresa — <span id="companyCount"></span></h2><div id="company"></div></section>
-    <section class="panel"><h2>🙋 Meus serviços — <span id="mineCount"></span></h2><div id="mine"></div>
+    <section class="panel"><h2>🏢 Everyone's Tasks — <span id="companyCount"></span></h2><div id="company"></div></section>
+    <section class="panel"><h2>🙋 My Tasks — <span id="mineCount"></span></h2><div id="mine"></div>
       <p class="note">Pegar um serviço não esconde ele da empresa: ele aparece nos dois painéis. A visão da empresa nunca some, e o meu trabalho nunca se esconde da equipe.</p>
     </section>
   </div>
 
-  <aside><h2>➡️ Amanhã e andamento</h2><div id="tomorrow"></div><h2 style="margin-top:1rem">Andamento de hoje</h2><div id="progress" class="meta"></div></aside>
+  <aside id="sidebarRight"><h2>⚠️ Avisos: urgentes e perto da data</h2><div id="warnings"></div><h2 style="margin-top:1rem">➡️ Amanhã</h2><div id="tomorrow"></div><h2 style="margin-top:1rem">Andamento de hoje</h2><div id="progress" class="meta"></div></aside>
 </div>
 
 <script>
@@ -84,17 +93,23 @@ function visible(s){
   if(filter==="waiting") return s.stage===3;
   return true;
 }
+function warnings(s){
+  const w=[];
+  if(s.urgent&&s.stage<5) w.push('<span class="tag urgent">⚠️ URGENTE</span>');
+  if(s.when==="today"&&s.stage<5) w.push('<span class="tag wait">⏰ perto da data: hoje '+s.time+'</span>');
+  if(s.stage===3) w.push('<span class="tag wait">⏳ aguardando cliente</span>');
+  if(!s.owner&&s.stage<5) w.push('<span class="tag noowner">👤 sem dono</span>');
+  return w.join(" ");
+}
 function card(s, inMine){
-  const tags = [s.urgent&&s.stage<5?'<span class="tag urgent">URGENTE</span>':"",
-    s.stage===3?'<span class="tag wait">aguardando cliente</span>':"",
-    !s.owner?'<span class="tag noowner">sem dono</span>':""].join(" ");
-  return `<div class="service ${s.mine?"mine":""}">
-    <div class="row"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span>${tags}</div>
+  return `<details class="service ${s.mine?"mine":""}">
+    <summary class="row" style="cursor:pointer"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span>${warnings(s)}</summary>
     <div class="meta">${esc(s.client)} · ${stages[s.stage]}${s.owner?" · com "+esc(s.owner):""} · ${s.when==="today"?"hoje":"amanhã"}</div>
+    <div class="meta">Caixa expansível da tarefa: detalhes do pedido, arquivos e versões, histórico e ajustes do cliente moram aqui dentro.</div>
     <div class="actions">
       ${s.mine?`<button data-act="drop" data-id="${s.id}">Soltar</button>`:`<button data-act="take" data-id="${s.id}">🙋 Pegar pra mim</button>`}
       ${s.stage<5?`<button data-act="advance" data-id="${s.id}">Avançar etapa →</button>`:"<span class='tag'>pronto ✓</span>"}
-    </div></div>`;
+    </div></details>`;
 }
 function render(){
   document.getElementById("filters").innerHTML = filters.map(([k,label]) =>
@@ -113,8 +128,21 @@ function render(){
     `${today.filter(s=>s.stage===5).length} prontos · ${today.filter(s=>s.stage<5).length} em andamento<br>` +
     `${today.filter(s=>s.urgent&&s.stage<5).length} urgentes · ${today.filter(s=>!s.owner&&s.stage<5).length} sem dono<br>` +
     `${today.filter(s=>s.stage===3).length} aguardando cliente`;
+  const warn = services.filter(s=>s.stage<5&&(s.urgent||s.when==="today"||!s.owner||s.stage===3))
+    .sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById("warnings").innerHTML = warn.map(s=>
+    `<div class="meta" style="margin-bottom:.45rem"><b>${s.time}</b> ${esc(s.title)}<br>${warnings(s)}</div>`).join("") || '<p class="empty">Sem avisos. Cabeça raspada, nada crescendo. 🧑‍🦲</p>';
   save();
 }
+function tick(){
+  const now=new Date();
+  const txt=now.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})+" · "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  document.getElementById("clock").textContent=txt;
+  document.getElementById("dateTime").textContent="📅 "+txt;
+}
+setInterval(tick,1000); tick();
+document.getElementById("hamburgerLeft").addEventListener("click",()=>document.getElementById("sidebarLeft").classList.toggle("open"));
+document.getElementById("hamburgerRight").addEventListener("click",()=>document.getElementById("sidebarRight").classList.toggle("open"));
 document.addEventListener("click", e=>{
   const f = e.target.closest("[data-filter]"); if(f){ filter=f.dataset.filter; render(); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
