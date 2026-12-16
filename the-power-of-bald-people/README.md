@@ -7,6 +7,20 @@ modest computers, with Linux as a first-class platform and browser
 access from computers and phones. It does not depend on external
 internet for its core functions.
 
+## Why bald people
+
+Bald people are organized people: every day they shave their
+head and do not let a single hair grow out of control. The
+company should be like that: nothing grows forgotten in a corner.
+
+The idea was born from the author's work as a designer, in a
+team, where services passed from hand to hand, PDFs were edited
+by whoever could, delivery times were promised to clients, and
+parallel services made heads short-circuit. The worst part of
+the services world is a client arriving and blaming one person
+for a promise the whole company made. The system exists so the
+team delivers on time, together.
+
 ## Three distinct areas
 
 - **Checkout (Caixa)** - selling right now: fast, predictable

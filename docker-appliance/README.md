@@ -49,6 +49,16 @@ schema updates are controlled and backed up.
 - Signatures or hashes verified for artifacts.
 - Uninstall says clearly what happens to the data.
 
+## Guiding principle
+
+> Complexity should exist where it is necessary, not where it
+> is inconvenient for the user.
+
+Ease of use does not mean hiding how it works. It means offering
+simplicity without taking control from whoever wants to
+understand. Docker is excellent; it only fails at being a
+program a person clicks, installs, and it is ready.
+
 Status: conceptual proposal v0.1, not implemented software.
 Start as a thin layer over existing tools; only build a new
 runtime if Docker/Podman cannot meet a concrete need.
