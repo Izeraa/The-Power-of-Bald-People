@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Poder dos Carecas — Serviços (protótipo da tela original)</title>
+<style>
+  :root{--green:#1f7a4d;--dark:#17352a;--bg:#f4f6f3;--card:#fff;--line:#d8e0d8;--urgent:#c0392b;--wait:#b7791f;--mine:#e8f5ee}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#1c2b22}
+  header{background:var(--dark);color:#fff;padding:.7rem 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+  header h1{font-size:1.05rem;margin:0} header span{opacity:.85;font-size:.85rem}
+  .layout{display:grid;grid-template-columns:190px 1fr 210px;gap:.7rem;padding:.7rem;align-items:start}
+  aside,section.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem}
+  aside h2,section.panel h2{font-size:.9rem;margin:.1rem 0 .6rem;text-transform:uppercase;letter-spacing:.04em;color:var(--dark)}
+  button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:.35rem .6rem;font-size:.85rem}
+  button:hover{border-color:var(--green)} button.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .filters{display:flex;flex-direction:column;gap:.4rem} .filters button{text-align:left}
+  .body{display:flex;flex-direction:column;gap:.7rem;min-width:0}
+  .service{border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;margin-bottom:.5rem;background:#fff}
+  .service.mine{background:var(--mine);border-color:var(--green)}
+  .row{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+  .time{font-weight:700;font-variant-numeric:tabular-nums} .title{font-weight:600}
+  .tag{font-size:.72rem;padding:.1rem .45rem;border-radius:99px;border:1px solid var(--line)}
+  .tag.urgent{background:#fdecea;color:var(--urgent);border-color:#f2c4bf;font-weight:700}
+  .tag.wait{background:#fdf4e0;color:var(--wait)} .tag.noowner{background:#eee;color:#555}
+  .meta{font-size:.82rem;color:#4a5a4f;margin-top:.25rem} .actions{margin-top:.45rem;display:flex;gap:.4rem;flex-wrap:wrap}
+  .empty{color:#6b7a6e;font-size:.88rem;padding:.4rem 0}
+  form{display:grid;gap:.45rem;margin-top:.6rem} input,select{padding:.45rem;border:1px solid var(--line);border-radius:8px;font-size:.9rem;width:100%}
+  form button{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .note{font-size:.78rem;color:#6b7a6e;margin-top:.5rem;line-height:1.4}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}.filters{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><h1>🧑‍🦲 O Poder dos Carecas — Serviços</h1><span>protótipo da tela original · todo mundo vê tudo · o serviço pertence à equipe</span></header>
+<div class="layout">
+  <aside>
+    <h2>Dia e filtros</h2>
+    <div class="filters" id="filters"></div>
+    <form id="addForm">
+      <h2 style="margin-top:.4rem">Novo serviço</h2>
+      <input name="title" placeholder="Ex.: Banner 60x90" required>
+      <input name="client" placeholder="Cliente" required>
+      <input name="time" type="time" required>
+      <select name="when"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option></select>
+      <label style="font-size:.85rem"><input type="checkbox" name="urgent" style="width:auto"> Urgente</label>
+      <button type="submit">Adicionar à empresa</button>
+    </form>
+    <p class="note">Demo local: salva no navegador (localStorage), igual ao TASK_PANDA. Sem servidor, sem Docker.</p>
+    <button id="reset" type="button">Voltar aos exemplos</button>
+  </aside>
+
+  <div class="body">
+    <section class="panel"><h2>🏢 Serviços da empresa — <span id="companyCount"></span></h2><div id="company"></div></section>
+    <section class="panel"><h2>🙋 Meus serviços — <span id="mineCount"></span></h2><div id="mine"></div>
+      <p class="note">Pegar um serviço não esconde ele da empresa: ele aparece nos dois painéis. A visão da empresa nunca some, e o meu trabalho nunca se esconde da equipe.</p>
+    </section>
+  </div>
+
+  <aside><h2>➡️ Amanhã e andamento</h2><div id="tomorrow"></div><h2 style="margin-top:1rem">Andamento de hoje</h2><div id="progress" class="meta"></div></aside>
+</div>
+
+<script>
+const stages = ["Detalhes do pedido","Em construção","Enviado ao cliente","Aguardando cliente","Em produção","Armazenado / pronto"];
+const seed = [
+  {id:1,title:"Arte de cartão de visita",client:"Padaria Central",time:"09:00",when:"today",stage:1,owner:"Carlos",mine:false,urgent:false},
+  {id:2,title:"Banner promocional 60x90",client:"Loja do Bairro",time:"11:30",when:"today",stage:0,owner:"",mine:false,urgent:true},
+  {id:3,title:"Folder A4 frente e verso",client:"Clínica Sorriso",time:"14:00",when:"today",stage:3,owner:"Eu",mine:true,urgent:false},
+  {id:4,title:"Adesivos para vitrine",client:"Mercadinho Bom Preço",time:"16:00",when:"today",stage:4,owner:"Ana",mine:false,urgent:false},
+  {id:5,title:"Cardápio plastificado",client:"Restaurante Sabor",time:"10:00",when:"tomorrow",stage:0,owner:"",mine:false,urgent:false},
+  {id:6,title:"Faixa de inauguração",client:"Academia Forte",time:"15:00",when:"tomorrow",stage:1,owner:"Eu",mine:true,urgent:true}
+];
+let services = JSON.parse(localStorage.getItem("baldPeopleDemo") || "null") || structuredClone(seed);
+let filter = "today";
+const filters = [["today","📅 Hoje"],["tomorrow","➡️ Amanhã"],["urgent","🔴 Urgentes"],["noowner","👤 Sem dono"],["waiting","⏳ Aguardando cliente"],["all","👀 Ver tudo"]];
+const save = () => localStorage.setItem("baldPeopleDemo", JSON.stringify(services));
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function visible(s){
+  if(filter==="today") return s.when==="today";
+  if(filter==="tomorrow") return s.when==="tomorrow";
+  if(filter==="urgent") return s.urgent && s.stage<5;
+  if(filter==="noowner") return !s.owner && s.stage<5;
+  if(filter==="waiting") return s.stage===3;
+  return true;
+}
+function card(s, inMine){
+  const tags = [s.urgent&&s.stage<5?'<span class="tag urgent">URGENTE</span>':"",
+    s.stage===3?'<span class="tag wait">aguardando cliente</span>':"",
+    !s.owner?'<span class="tag noowner">sem dono</span>':""].join(" ");
+  return `<div class="service ${s.mine?"mine":""}">
+    <div class="row"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span>${tags}</div>
+    <div class="meta">${esc(s.client)} · ${stages[s.stage]}${s.owner?" · com "+esc(s.owner):""} · ${s.when==="today"?"hoje":"amanhã"}</div>
+    <div class="actions">
+      ${s.mine?`<button data-act="drop" data-id="${s.id}">Soltar</button>`:`<button data-act="take" data-id="${s.id}">🙋 Pegar pra mim</button>`}
+      ${s.stage<5?`<button data-act="advance" data-id="${s.id}">Avançar etapa →</button>`:"<span class='tag'>pronto ✓</span>"}
+    </div></div>`;
+}
+function render(){
+  document.getElementById("filters").innerHTML = filters.map(([k,label]) =>
+    `<button data-filter="${k}" class="${filter===k?"active":""}">${label}</button>`).join("");
+  const company = services.filter(visible).sort((a,b)=>a.time.localeCompare(b.time));
+  const mine = services.filter(s=>s.mine && visible(s)).sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById("company").innerHTML = company.map(s=>card(s,false)).join("") || '<p class="empty">Nada aqui nesse filtro.</p>';
+  document.getElementById("mine").innerHTML = mine.map(s=>card(s,true)).join("") || '<p class="empty">Nenhum serviço meu nesse filtro. Pega um lá de cima 🙂</p>';
+  document.getElementById("companyCount").textContent = company.length;
+  document.getElementById("mineCount").textContent = mine.length;
+  const tom = services.filter(s=>s.when==="tomorrow").sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById("tomorrow").innerHTML = tom.map(s=>
+    `<div class="meta" style="margin-bottom:.45rem"><b>${s.time}</b> ${esc(s.title)}<br>${esc(s.client)} · ${stages[s.stage]}${s.urgent?" · 🔴":""}</div>`).join("") || '<p class="empty">Amanhã livre.</p>';
+  const today = services.filter(s=>s.when==="today");
+  document.getElementById("progress").innerHTML =
+    `${today.filter(s=>s.stage===5).length} prontos · ${today.filter(s=>s.stage<5).length} em andamento<br>` +
+    `${today.filter(s=>s.urgent&&s.stage<5).length} urgentes · ${today.filter(s=>!s.owner&&s.stage<5).length} sem dono<br>` +
+    `${today.filter(s=>s.stage===3).length} aguardando cliente`;
+  save();
+}
+document.addEventListener("click", e=>{
+  const f = e.target.closest("[data-filter]"); if(f){ filter=f.dataset.filter; render(); return; }
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const s = services.find(x=>x.id==b.dataset.id); if(!s) return;
+  if(b.dataset.act==="take"){ s.mine=true; s.owner="Eu"; }
+  if(b.dataset.act==="drop"){ s.mine=false; if(s.owner==="Eu") s.owner=""; }
+  if(b.dataset.act==="advance" && s.stage<5) s.stage++;
+  render();
+});
+document.getElementById("addForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const d = new FormData(e.target);
+  services.push({id:Date.now(),title:d.get("title"),client:d.get("client"),time:d.get("time"),
+    when:d.get("when"),stage:0,owner:"",mine:false,urgent:!!d.get("urgent")});
+  e.target.reset(); render();
+});
+document.getElementById("reset").addEventListener("click", ()=>{ services=structuredClone(seed); render(); });
+render();
+</script>
+</body>
+</html>
