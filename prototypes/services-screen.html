@@ -49,6 +49,17 @@
     </form>
   <button type="button" id="closeDialog" style="margin-top:.5rem">Fechar</button>
 </dialog>
+<dialog id="flagDialog" style="border:1px solid var(--line);border-radius:12px;padding:1rem;max-width:min(92vw,380px)">
+  <form id="flagForm">
+    <h2 id="flagTitle">Flag</h2>
+    <input name="text" id="flagText" placeholder="Escreve aqui">
+    <label style="font-size:.85rem">Data <input name="date" type="date"></label>
+    <label style="font-size:.85rem">Hora <input name="time" type="time"></label>
+    <button type="submit">Salvar flag</button>
+    <button type="button" id="flagRemove">Tirar flag</button>
+    <button type="button" id="flagClose">Fechar</button>
+  </form>
+</dialog>
 <div class="layout">
   <aside id="sidebarLeft">
     <h2 id="dateTime">Data e hora</h2>
@@ -123,6 +134,7 @@ function card(s, inMine){
     <summary class="row" style="cursor:pointer"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span><span>${(s.flags||[]).map(k=>{const f=flags.find(x=>x[0]===k);return f?`<span title="${f[2]}">${f[1]}</span>`:""}).join(" ")}</span>${warnings(s)}</summary>
     <div class="meta">${esc(s.client)} · ${stages[s.stage]}${s.owner?" · com "+esc(s.owner):""} · ${s.when==="today"?"hoje":"amanhã"}</div>
     <div class="actions" aria-label="Flags do serviço">${flags.map(([k,emoji,label])=>`<button data-flag="${k}" data-id="${s.id}" title="${label}" class="${(s.flags||[]).includes(k)?"active":""}">${emoji} ${label}</button>`).join("")}</div>
+    <div class="meta">${Object.entries(s.flagNotes||{}).map(([k,n])=>{const f=flags.find(x=>x[0]===k);return f?`${f[1]} <b>${f[2]}</b>${n.text?": "+esc(n.text):""}${n.date?" · "+n.date.split("-").reverse().join("/"):""}${n.time?" "+n.time:""}`:""}).join("<br>")}</div>
     <div class="meta">Caixa expansível da tarefa: detalhes do pedido, arquivos e versões, histórico e ajustes do cliente moram aqui dentro.</div>
     <div class="actions">
       ${s.mine?`<button data-act="drop" data-id="${s.id}">Soltar</button>`:`<button data-act="take" data-id="${s.id}">🙋 Pegar pra mim</button>`}
@@ -164,8 +176,7 @@ document.getElementById("hamburgerRight").addEventListener("click",()=>document.
 document.addEventListener("click", e=>{
   const f = e.target.closest("[data-filter]"); if(f){ filter=f.dataset.filter; render(); return; }
   const fb = e.target.closest("[data-flag]");
-  if(fb){ const s=services.find(x=>x.id==fb.dataset.id); if(s){ s.flags=s.flags||[]; const k=fb.dataset.flag;
-    s.flags = s.flags.includes(k) ? s.flags.filter(x=>x!==k) : [...s.flags,k]; render(); } return; }
+  if(fb){ openFlag(fb.dataset.id, fb.dataset.flag); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const s = services.find(x=>x.id==b.dataset.id); if(!s) return;
   if(b.dataset.act==="take"){ s.mine=true; s.owner="Eu"; }
@@ -173,6 +184,36 @@ document.addEventListener("click", e=>{
   if(b.dataset.act==="advance" && s.stage<5) s.stage++;
   render();
 });
+let flagTarget=null;
+const flagPrompts={employee:"Qual funcionário?",urgent:"Por que urgente?",noturgent:"Observação",warning:"Qual aviso?",running:"O que está sendo executado?",paused:"Por que pausado?",correct:"O que está correto?",analysis:"Análise do quê?",analysis2:"Analisar duas vezes o quê?",supplier:"Qual fornecedor?",delivery:"Entrega da loja para quem / onde?"};
+function openFlag(id,key){
+  const s=services.find(x=>x.id==id); if(!s) return;
+  flagTarget={id:s.id,key};
+  const f=flags.find(x=>x[0]===key);
+  const note=(s.flagNotes||{})[key]||{};
+  document.getElementById("flagTitle").textContent=f[1]+" "+f[2];
+  document.getElementById("flagText").placeholder=flagPrompts[key]||"Escreve aqui";
+  const form=document.getElementById("flagForm");
+  form.text.value=note.text||""; form.date.value=note.date||""; form.time.value=note.time||"";
+  document.getElementById("flagDialog").showModal();
+}
+document.getElementById("flagForm").addEventListener("submit",e=>{
+  e.preventDefault(); if(!flagTarget) return;
+  const s=services.find(x=>x.id==flagTarget.id); if(!s) return;
+  const d=new FormData(e.target);
+  s.flags=s.flags||[]; if(!s.flags.includes(flagTarget.key)) s.flags.push(flagTarget.key);
+  s.flagNotes=s.flagNotes||{};
+  s.flagNotes[flagTarget.key]={text:d.get("text"),date:d.get("date"),time:d.get("time")};
+  document.getElementById("flagDialog").close(); render();
+});
+document.getElementById("flagRemove").addEventListener("click",()=>{
+  if(!flagTarget) return;
+  const s=services.find(x=>x.id==flagTarget.id); if(!s) return;
+  s.flags=(s.flags||[]).filter(x=>x!==flagTarget.key);
+  if(s.flagNotes) delete s.flagNotes[flagTarget.key];
+  document.getElementById("flagDialog").close(); render();
+});
+document.getElementById("flagClose").addEventListener("click",()=>document.getElementById("flagDialog").close());
 document.getElementById("addForm").addEventListener("submit", e=>{
   e.preventDefault();
   const d = new FormData(e.target);
