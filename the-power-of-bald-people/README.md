@@ -21,6 +21,25 @@ the services world is a client arriving and blaming one person
 for a promise the whole company made. The system exists so the
 team delivers on time, together.
 
+## The original screen
+
+Two sidebars, left and right. The body is divided in two:
+company services on top, "my services" below.
+
+```text
++----------+------------------------------+----------+
+| left     | company services             | right    |
+| sidebar  | (everyone sees everything)   | sidebar  |
+| day and  +------------------------------+ tomorrow |
+| filters  | my services                  | and      |
+|          | (what I took to do)          | progress |
++----------+------------------------------+----------+
+```
+
+This layout is the heart of the product, not decoration: the
+company view never disappears when a person looks at their own
+work, and personal work never hides from the team.
+
 ## Three distinct areas
 
 - **Checkout (Caixa)** - selling right now: fast, predictable
