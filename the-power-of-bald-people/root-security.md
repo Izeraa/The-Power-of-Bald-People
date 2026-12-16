@@ -31,4 +31,32 @@ the countries' clocks have moved.
   breaks, there must be a local rescue path, or root stays locked
   out of their own company.
 
+## Internal comparative clock
+
+An internal clock compares the expected time window so a few
+minutes of drift do not lock root out. The cost is real: instead
+of one valid password, three exist at the same time (previous,
+current and next hour), and guessing gets three chances per try.
+The price is paid by keeping the window small and the base
+password strong.
+
+## Against brute force
+
+The mixture makes a captured or leaked password lose value
+quickly, because time moves. Against an attacker trying millions
+of combinations against the server right now, three companions
+are needed:
+
+- **Slow hash** keeping the base, Argon2 or bcrypt, so each try
+  costs dearly.
+- **Attempt limits** with growing waits, making the online
+  attack unfeasible.
+- **Short time window**, so the valid password changes before
+  the attack gets anywhere.
+
+Together: the two-country mixture makes the password a moving
+target, and the companions make each shot expensive and slow.
+Brute force against a moving target, shooting slowly, is a fight
+the attacker loses.
+
 Status: idea for the future, not implemented.
