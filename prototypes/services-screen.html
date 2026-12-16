@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panda My Admin — Serviços</title>
+<link rel="icon" href="panda-my-admin-icon.svg">
 <style>
   :root{--green:#7c3aed;--dark:#3b1d6e;--bg:#f3eefc;--card:#fff;--line:#ddd0f5;--urgent:#c0392b;--wait:#b7791f;--mine:#efe7fd}
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#2a1b45}
@@ -35,7 +36,7 @@
 </style>
 </head>
 <body>
-<header><button id="hamburgerLeft" aria-label="Menu esquerdo">☰</button><h1>🐼 Panda My Admin</h1><span id="clock"></span><button id="newService" title="Novo serviço" aria-label="Abrir novo serviço" style="font-size:1.1rem">➕</button><button id="hamburgerRight" aria-label="Avisos">☰</button></header>
+<header><button id="hamburgerLeft" aria-label="Menu esquerdo">☰</button><h1><img src="panda-my-admin-icon.svg" alt="" style="width:28px;height:28px;border-radius:7px;vertical-align:-7px"> Panda My Admin</h1><span id="clock"></span><button id="newService" title="Novo serviço" aria-label="Abrir novo serviço" style="font-size:1.1rem">➕</button><button id="hamburgerRight" aria-label="Avisos">☰</button></header>
 <dialog id="newServiceDialog" style="border:1px solid var(--line);border-radius:12px;padding:1rem;max-width:min(92vw,380px)">
     <form id="addForm">
       <h2>Novo serviço</h2>
@@ -75,6 +76,10 @@
 <script>
 const stages = ["Detalhes do pedido","Em construção","Enviado ao cliente","Aguardando cliente","Em produção","Armazenado / pronto"];
 const flags = [
+  ["employee","👤","funcionário"],
+  ["urgent","🔴","urgente"],
+  ["noturgent","🟢","não urgente"],
+  ["warning","⚠️","aviso"],
   ["running","▶️","sendo executado"],
   ["paused","⏸️","pausado"],
   ["correct","✅","correto"],
