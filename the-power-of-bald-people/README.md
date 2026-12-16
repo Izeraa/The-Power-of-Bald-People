@@ -1,0 +1,47 @@
+# The Power of Bald People
+
+> "The service belongs to the team. The operation belongs to the company."
+
+A local platform for commerce, services and stock, designed for
+modest computers, with Linux as a first-class platform and browser
+access from computers and phones. It does not depend on external
+internet for its core functions.
+
+## Three distinct areas
+
+- **Checkout (Caixa)** - selling right now: fast, predictable
+  attendance, products, payments, receipts, opening/closing and
+  contingency operation. Fiscal requirements and peripherals need
+  independent validation before any commercial deployment.
+- **Services (Servicos)** - work by order: stages, people, files
+  and deadlines. Service orders, agenda, clients, responsible
+  people, collaboration, revisions, attachments and delivery.
+  The client hired the company, not an isolated employee: the team
+  must be able to deliver even when someone is busy or absent.
+- **Stock (Estoque)** - products and materials that come in, go
+  out and are reserved or consumed, supporting both checkout and
+  services.
+
+## Principles
+
+- Team before silos: operational information is shared.
+- Delivery before bureaucracy.
+- Visibility without surveillance: history for context and
+  continuity, not blame.
+- Explicit time: original deadline, renegotiated deadline,
+  internal forecast, actual delivery and waiting time are
+  different data.
+- Local and accessible: the company controls the installation.
+- Linux as a first-class citizen.
+- Distinct modules that share data when it makes sense.
+
+## Suggested path
+
+1. Base: users, companies, clients, permissions, modular structure.
+2. Services: registration, agenda, deadlines, collective panel, history.
+3. Collaboration: attachments, versions, comments, client requests.
+4. Stock: products, materials, movements, alerts.
+5. Checkout: sales, payments, peripherals, fiscal validation.
+6. Expansion: reports, integrations, multiple units, optional remote access.
+
+Status: conceptual proposal v0.2, not implemented software.
