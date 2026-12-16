@@ -1,0 +1,3 @@
+name+funcoes.txt
+Functions that read and write this database, and who calls them.
+Example: create_service(client, promised_at) - called by the Services screen.

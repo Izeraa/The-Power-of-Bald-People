@@ -1,0 +1,3 @@
+name+regras.txt
+Rules of this database: what may never happen to its data.
+Example: a promised delivery time is never overwritten; a renegotiated time is a new record.
