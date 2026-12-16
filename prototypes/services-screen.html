@@ -74,11 +74,20 @@
 
 <script>
 const stages = ["Detalhes do pedido","Em construção","Enviado ao cliente","Aguardando cliente","Em produção","Armazenado / pronto"];
+const flags = [
+  ["running","▶️","sendo executado"],
+  ["paused","⏸️","pausado"],
+  ["correct","✅","correto"],
+  ["analysis","🔍","análise"],
+  ["analysis2","🔍🔍","análise duas vezes"],
+  ["supplier","🚚","entrega do fornecedor"],
+  ["delivery","🏍️","entrega da loja"]
+];
 const seed = [
-  {id:1,title:"Arte de cartão de visita",client:"Padaria Central",time:"09:00",when:"today",stage:1,owner:"Carlos",mine:false,urgent:false},
+  {id:1,title:"Arte de cartão de visita",client:"Padaria Central",time:"09:00",when:"today",stage:1,owner:"Carlos",mine:false,urgent:false,flags:["running"]},
   {id:2,title:"Banner promocional 60x90",client:"Loja do Bairro",time:"11:30",when:"today",stage:0,owner:"",mine:false,urgent:true},
-  {id:3,title:"Folder A4 frente e verso",client:"Clínica Sorriso",time:"14:00",when:"today",stage:3,owner:"Eu",mine:true,urgent:false},
-  {id:4,title:"Adesivos para vitrine",client:"Mercadinho Bom Preço",time:"16:00",when:"today",stage:4,owner:"Ana",mine:false,urgent:false},
+  {id:3,title:"Folder A4 frente e verso",client:"Clínica Sorriso",time:"14:00",when:"today",stage:3,owner:"Eu",mine:true,urgent:false,flags:["analysis"]},
+  {id:4,title:"Adesivos para vitrine",client:"Mercadinho Bom Preço",time:"16:00",when:"today",stage:4,owner:"Ana",mine:false,urgent:false,flags:["delivery"]},
   {id:5,title:"Cardápio plastificado",client:"Restaurante Sabor",time:"10:00",when:"tomorrow",stage:0,owner:"",mine:false,urgent:false},
   {id:6,title:"Faixa de inauguração",client:"Academia Forte",time:"15:00",when:"tomorrow",stage:1,owner:"Eu",mine:true,urgent:true}
 ];
@@ -106,8 +115,9 @@ function warnings(s){
 }
 function card(s, inMine){
   return `<details class="service ${s.mine?"mine":""}">
-    <summary class="row" style="cursor:pointer"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span>${warnings(s)}</summary>
+    <summary class="row" style="cursor:pointer"><span class="time">${s.time}</span><span class="title">${esc(s.title)}</span><span>${(s.flags||[]).map(k=>{const f=flags.find(x=>x[0]===k);return f?`<span title="${f[2]}">${f[1]}</span>`:""}).join(" ")}</span>${warnings(s)}</summary>
     <div class="meta">${esc(s.client)} · ${stages[s.stage]}${s.owner?" · com "+esc(s.owner):""} · ${s.when==="today"?"hoje":"amanhã"}</div>
+    <div class="actions" aria-label="Flags do serviço">${flags.map(([k,emoji,label])=>`<button data-flag="${k}" data-id="${s.id}" title="${label}" class="${(s.flags||[]).includes(k)?"active":""}">${emoji} ${label}</button>`).join("")}</div>
     <div class="meta">Caixa expansível da tarefa: detalhes do pedido, arquivos e versões, histórico e ajustes do cliente moram aqui dentro.</div>
     <div class="actions">
       ${s.mine?`<button data-act="drop" data-id="${s.id}">Soltar</button>`:`<button data-act="take" data-id="${s.id}">🙋 Pegar pra mim</button>`}
@@ -148,6 +158,9 @@ document.getElementById("hamburgerLeft").addEventListener("click",()=>document.g
 document.getElementById("hamburgerRight").addEventListener("click",()=>document.getElementById("sidebarRight").classList.toggle("open"));
 document.addEventListener("click", e=>{
   const f = e.target.closest("[data-filter]"); if(f){ filter=f.dataset.filter; render(); return; }
+  const fb = e.target.closest("[data-flag]");
+  if(fb){ const s=services.find(x=>x.id==fb.dataset.id); if(s){ s.flags=s.flags||[]; const k=fb.dataset.flag;
+    s.flags = s.flags.includes(k) ? s.flags.filter(x=>x!==k) : [...s.flags,k]; render(); } return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const s = services.find(x=>x.id==b.dataset.id); if(!s) return;
   if(b.dataset.act==="take"){ s.mine=true; s.owner="Eu"; }
