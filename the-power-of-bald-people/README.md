@@ -44,4 +44,18 @@ internet for its core functions.
 5. Checkout: sales, payments, peripherals, fiscal validation.
 6. Expansion: reports, integrations, multiple units, optional remote access.
 
+## Identity: local first, hostable later
+
+The system is born local, in the company, on a modest computer,
+without depending on external internet. That is its identity.
+
+In the future, a company may choose to host it somewhere, to
+reach it from outside or to run several units. Hosting is an
+option prepared from the start - individual accounts,
+permissions, backup, and stronger root security - never an
+obligation to leave the local installation.
+
+Order matters: prove it local first, where risk is small and the
+company controls everything. Host later, for whoever grows.
+
 Status: conceptual proposal v0.2, not implemented software.
